@@ -628,10 +628,11 @@ footer .v2-links{ margin:8px 0 0; }
       <div class="v2-step" role="button" tabindex="0" data-target="sb-cheatsheet"><span class="v2-num">10</span><span>快捷指令</span></div>
     </div>
     <div class="v2-steps-mtp" id="v2-steps-mtp" hidden>
-      <div class="v2-step on" role="button" tabindex="0" data-target="mtp-step-1"><span class="v2-num">1</span><span>安装模式</span></div>
-      <div class="v2-step" role="button" tabindex="0" data-target="mtpn-telemt-card"><span class="v2-num">2</span><span>Telemt 专属</span></div>
-      <div class="v2-step" role="button" tabindex="0" data-target="mtp-step-3"><span class="v2-num">3</span><span>执行动作</span></div>
-      <div class="v2-step" role="button" tabindex="0" data-target="mg-card"><span class="v2-num">4</span><span>多用户管理</span></div>
+      <div class="v2-step on" role="button" tabindex="0" data-target="out-card-mtpn"><span class="v2-num">1</span><span>命令栏</span></div>
+      <div class="v2-step" role="button" tabindex="0" data-target="mtp-step-1"><span class="v2-num">2</span><span>安装模式</span></div>
+      <div class="v2-step" role="button" tabindex="0" data-target="mtpn-telemt-card"><span class="v2-num">3</span><span>Telemt 专属</span></div>
+      <div class="v2-step" role="button" tabindex="0" data-target="mtp-step-3"><span class="v2-num">4</span><span>执行动作</span></div>
+      <div class="v2-step" role="button" tabindex="0" data-target="mg-card"><span class="v2-num">5</span><span>多用户管理</span></div>
     </div>
   </nav>
   </aside>
@@ -1112,6 +1113,13 @@ footer .v2-links{ margin:8px 0 0; }
   <!-- ================= Tab 2 : mtp-new.sh ================= -->
   <section id="tab-mtpnew" class="tabpane">
     <div class="grid">
+      <section class="card span2" id="out-card-mtpn">
+        <h2>生成的 MTProxy 命令 <span class="pill" id="out-script-mtpn">mtp-new.sh</span></h2>
+        <div class="out-tools">
+          <button id="copy-mtpn" class="primary" type="button">📋 复制命令</button>
+        </div>
+        <textarea id="cmd-mtpn" rows="3" readonly spellcheck="false"></textarea>
+      </section>
       <div class="col">
       <section class="card" id="mtp-step-1">
         <h2>① 安装模式与基础参数</h2>
@@ -2141,6 +2149,10 @@ footer .v2-links{ margin:8px 0 0; }
       arr.forEach(function (c) { warnList.push(c); });
     });
     $id('cmd').value = withWarn(currentTab() === 'sb' ? buildSb() : buildMtpNew(), warnList);
+    // MTProxy 标签页自己的命令栏（out-card-mtpn）：始终显示 mtp-new.sh 命令，
+    // 与 Singbox 的 out-card 共用下载方式 / 换行方式
+    var cmdMtpn = $id('cmd-mtpn');
+    if (cmdMtpn) cmdMtpn.value = withWarn(buildMtpNew(), warnList);
     var mo = $id('mg-out');
     mo.value = withWarn(buildMg(), warnList);
     autoGrow(mo);
@@ -2224,6 +2236,10 @@ footer .v2-links{ margin:8px 0 0; }
   }
   $id('copy').addEventListener('click', async function () {
     flashBtn($id('copy'), await copyText($id('cmd').value));
+  });
+  var copyMtpnBtn = $id('copy-mtpn');
+  if (copyMtpnBtn) copyMtpnBtn.addEventListener('click', async function () {
+    flashBtn(copyMtpnBtn, await copyText($id('cmd-mtpn').value));
   });
   $id('reset').addEventListener('click', function () { location.reload(); });
 
