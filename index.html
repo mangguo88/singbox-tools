@@ -929,14 +929,14 @@ footer .v2-links{ margin:8px 0 0; }
               <div class="row"><label>共享 CF 优选域名 <span class="pill">ws_cdn_cf_host</span></label>
                 <div class="ctl"><input type="text" id="ws_cdn_cf_host" placeholder="如 saas.sin.fan 或优选IP（各协议连接地址兜底）">
                   <select class="pick-cdn" data-target="ws_cdn_cf_host"><option value="">选择…</option></select></div></div>
-              <div class="row"><label>共享回源域名 <span class="pill">ws_cdn_sni</span></label>
-                <input type="text" id="ws_cdn_sni" placeholder="真实域名(Host/SNI)。如 cdn.example.com"></div>
+              <div class="row"><label>回源域名 <span class="pill">ws_cdn_sni</span></label>
+                <input type="text" id="ws_cdn_sni" placeholder="填 Cloudflare 里设置的回源域名，如 cdn.example.com"></div>
               <div class="row"><label>共享 CF 优选端口 <span class="pill">ws_cdn_cf_pt</span></label>
                 <select id="ws_cdn_cf_pt"><option value="">默认 443</option><option value="2053">2053</option><option value="2083">2083</option><option value="2087">2087</option><option value="2096">2096</option><option value="8443">8443</option></select></div>
               <p class="note">📌 「共享 CF 优选域名 / 回源域名 / 优选端口」是所有已选协议共用的兜底参数；共享<code>ws_cdn_cf_host</code>是各协议连接地址兜底，<code>ws_cdn_sni</code>（回源域名）才是订阅地址用的 https 域名。CDN 端口仅限 HTTPS 系：443 / 2053 / 2083 / 2087 / 2096 / 8443。</p>
             </div>
 
-            <p class="note warn-org">🔙 CDN 回源端口 = 服务器 nginx_pt（默认 8080）；可与 Argo 并存。订阅地址有固定 Argo 用固定 Argo，否则用共享回源域名 ws_cdn_sni。</p>
+            <p class="note warn-org">🔙 CDN 回源端口 = 服务器 nginx_pt（默认 8080）；可与 Argo 并存。订阅地址有固定 Argo 用固定 Argo，否则用回源域名 ws_cdn_sni。</p>
           </div>
         </section>
       </div>
@@ -1017,7 +1017,7 @@ footer .v2-links{ margin:8px 0 0; }
         <p class="note">开启订阅后需填写 Nginx 订阅端口（默认 8080）。</p>
         <p class="note warn-org">🔙 WS-CDN 回源时：CDN 回源端口 = 服务器 nginx_pt（默认 8080），请在 Cloudflare 后台把 origin rule 重定向该端口（或 origin rule 泛域名回源）。</p>
         <p class="note">📌 订阅地址 URL = <code>https://域名/sub/UUID</code>，域名自动按以下顺序取：<br>
-<b>有固定 Argo（隧道存活）就直接用固定 Argo</b> → 否则用「共享回源域名 ws_cdn_sni」→ 否则用「专属回源域名 ws_cdn_vmess_sni / ws_cdn_vless_sni / ws_cdn_trojan_sni（取第一个非空）」→ 否则用「临时 Argo」→ 最后才是 <code>http://IP:nginx_pt</code>（明文）。</p>
+<b>有固定 Argo（隧道存活）就直接用固定 Argo</b> → 否则用「回源域名 ws_cdn_sni」→ 否则用「专属回源域名 ws_cdn_vmess_sni / ws_cdn_vless_sni / ws_cdn_trojan_sni（取第一个非空）」→ 否则用「临时 Argo」→ 最后才是 <code>http://IP:nginx_pt</code>（明文）。</p>
       </section>
 
       <section class="card" id="sb-step-8">
