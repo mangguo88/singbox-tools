@@ -1629,13 +1629,13 @@ is_valid_domain() {
     printf '%s' "$d" | grep -qE '^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$'
 }
 
-# 校验 Argo token（cloudflared token 是 base64url + 点分隔，不含空格/引号/换行）
+# 校验 Argo token（Cloudflare 面板给的 token 是标准 base64 编码的 JSON 单串，字母里含 + / =，不含空格/引号/换行）
 is_valid_argo_token() {
     local t="${1:-}"
     [ -n "$t" ] || return 1
     # 拒绝嵌入 CR/LF（同 is_valid_domain，防跨行绕过）
     [ "$t" = "$(printf '%s' "$t" | tr -d '\r\n')" ] || return 1
-    printf '%s' "$t" | grep -qE '^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$'
+    printf '%s' "$t" | grep -qE '^[A-Za-z0-9+/=_-]+(\.[A-Za-z0-9+/=_-]+)*$'
 }
 
 # 用法：
@@ -1714,8 +1714,8 @@ EOF
     else
         # token 模式
         if ! is_valid_argo_token "$auth"; then
-            red "❌ Argo token 格式非法：只能包含字母/数字/'-'/'_'/'.'，且不允许空格、引号、换行"
-            red "   请确认你粘贴的是完整的 cloudflared token（形如 ey...-xxx.xxx）"
+            red "❌ Argo token 格式非法：只能包含字母/数字以及 - _ . + / =，且不允许空格、引号、换行"
+            red "   请确认你粘贴的是完整的 cloudflared token（形如 eyJ... 的一整串，无点分隔）"
             return 1
         fi
         ARGO_MODE="token"
@@ -2505,7 +2505,7 @@ ws_cdn_proto_enabled() {
 
 # 订阅的 CDN 域名：共享 ws_cdn_cf_host > vmess 专属 > vless 专属 > trojan 专属，取第一个非空。
 # 专属 host 仅在对应协议启用了 ws_cdn 时才借用；固定顺序与 ws_cdn 传参顺序无关，保证可预期
-# 订阅的 CDN 域名：共享回源域名 ws_cdn_sni > vmess 专属 > vless 专属 > trojan 专属，取第一个非空。
+# 订阅的 CDN 域名：回源域名 ws_cdn_sni > vmess 专属 > vless 专属 > trojan 专属，取第一个非空。
 # ⚠️ 订阅 https 域名必须是「回源域名」(ws_cdn_sni 系列/真实回源域名)，CF 按 Host/SNI 路由回源到 nginx_pt；
 #    用 CF 优选域名(ws_cdn_cf_host 系列)做订阅地址会因不匹配回源规则而 530
 ws_cdn_sub_host() {
@@ -6200,7 +6200,7 @@ menu_collect_install() {
             green "  ↳ WS-CDN 共享 CF 优选域名: ${ws_cdn_cf_host:-saas.sin.fan}"
             local _usn=""
             while true; do
-                reading "  共享回源域名 SNI ws_cdn_sni（真实域名，必填）: " _usn
+                reading "  回源域名 SNI ws_cdn_sni（Cloudflare 里设置的回源域名，必填）: " _usn
                 if [ -z "$_usn" ]; then red "  ❌ SNI 必填，不能留空"; continue; fi
                 if ! is_valid_domain "$_usn"; then red "  ❌ SNI 非法：不能是 IP，需为真实回源域名"; continue; fi
                 break
