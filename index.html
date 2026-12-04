@@ -578,6 +578,56 @@ footer .v2-links{ margin:8px 0 0; }
 
 /* ---------- MTP 页：命令面板在 tab-sb 内，切 MTP 时随 tab 一起隐藏，无需另藏 ---------- */
 
+/* ---------- 主题设置弹窗（2026-12-04 aa 定：仿图床主题设置，配色方案 + 自定义颜色，存 localStorage） ---------- */
+/* 左栏背景由主题变量控制；默认绿方案是 transparent（即现在这样，无背景） */
+.v2-sidebar{ background:var(--side-bg, transparent); border-radius:14px; padding:10px; box-sizing:border-box; }
+.v2-theme-modal{
+  position:fixed; inset:0; z-index:100; background:rgba(2,6,23,.55);
+  display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;
+}
+.v2-theme-modal[hidden]{ display:none !important; }
+.v2-theme-box{
+  width:520px; max-width:100%; max-height:calc(100vh - 60px); overflow-y:auto;
+  background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:16px;
+  padding:20px; box-sizing:border-box; box-shadow:0 20px 60px rgba(0,0,0,.45);
+}
+.v2-theme-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+.v2-theme-head h3{ margin:0; font-size:17px; }
+.v2-theme-close{
+  border:1px solid var(--line); background:var(--input-bg); color:var(--sub);
+  width:30px; height:30px; border-radius:8px; font-size:18px; line-height:1; cursor:pointer; flex:0 0 auto;
+}
+.v2-theme-close:hover{ color:var(--ink); border-color:var(--acc); }
+.v2-theme-note{ font-size:13px; color:var(--sub); line-height:1.7; margin:0 0 14px; }
+.v2-theme-sec{ margin-bottom:16px; }
+.v2-theme-sec > b{ display:block; font-size:14px; margin-bottom:10px; }
+.v2-schemes{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.v2-scheme{
+  display:flex; align-items:center; gap:10px; padding:10px 12px;
+  border:1.5px solid var(--line); border-radius:12px; background:var(--input-bg);
+  cursor:pointer; text-align:left; color:var(--ink); font-size:14px; font-family:inherit;
+}
+.v2-scheme:hover{ border-color:var(--acc); }
+.v2-scheme.on{ border-color:var(--acc); background:var(--acc-soft); }
+.v2-scheme .dots{ display:flex; gap:4px; flex:0 0 auto; }
+.v2-scheme .dot{ width:18px; height:18px; border-radius:50%; border:1px solid rgba(0,0,0,.18); box-sizing:border-box; }
+.v2-scheme .mode{ margin-left:auto; font-size:12px; color:var(--sub); flex:0 0 auto; }
+.v2-color-row{ display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+.v2-color-label{ flex:0 0 64px; font-size:13px; color:var(--sub); }
+.v2-swatches{ display:flex; gap:6px; flex:0 0 auto; }
+.v2-sw{ width:22px; height:22px; border-radius:50%; border:2px solid transparent; cursor:pointer; box-sizing:border-box; padding:0; }
+.v2-sw.on{ border-color:var(--ink); }
+.v2-color-pick{ width:34px; height:26px; padding:0; border:1px solid var(--line); border-radius:6px; background:var(--input-bg); cursor:pointer; }
+.v2-hex{
+  width:88px; padding:6px 8px; border:1px solid var(--line); border-radius:8px;
+  background:var(--input-bg); color:var(--ink); font-size:13px; box-sizing:border-box; font-family:inherit;
+}
+.v2-theme-reset{
+  border:1px solid var(--line); background:var(--input-bg); color:var(--ink);
+  padding:8px 14px; border-radius:10px; font-size:13px; cursor:pointer; font-family:inherit;
+}
+.v2-theme-reset:hover{ border-color:var(--acc); color:var(--acc); }
+
 /* ---------- 断点 ---------- */
 @media (max-width:1250px){
   #tab-sb .v2-col1 > .card{ flex-basis:100%; }
@@ -605,6 +655,7 @@ footer .v2-links{ margin:8px 0 0; }
         <button class="tab active" data-tab="sb">📦 Singbox 一键脚本</button>
         <button class="tab" data-tab="mtpnew">✈️ MTProxy 新版</button>
         <button id="theme-btn" class="theme-btn" title="切换深色/浅色模式">☀️</button>
+        <button id="theme-set-btn" class="theme-btn" title="主题设置：配色方案与自定义颜色">🎨 主题</button>
       </nav>
     </header>
   </div>
@@ -2496,11 +2547,235 @@ syncArgoPort(); syncNginx(); syncWl(); syncMtpnMode(); syncWsCdn(); syncReport()
     h += chip('动作 ' + (tail || 'rep'), true);
     body.innerHTML = h;
   }
+  /* ---------- 主题设置：配色方案 + 自定义颜色，存 localStorage（2026-12-04 aa 定，仿图床主题设置） ---------- */
+  var THEME_KEY = 'sb-panel-theme-v1';
+  /* 经典绿分深/浅两套（跟原有 ☀️/🌙 两套一致）；其余 4 个方案各固定一个模式 */
+  var SCHEMES = {
+    green: { name: '经典绿', mode: 'dark', acc: '#16A34A', side: 'transparent',
+      dark:  { page: '#0B1220', card: '#131F38', ink: '#E6EDF7', sub: '#8FA5C8', line: '#26365E', input: '#0B1220', bodyBg: 'linear-gradient(180deg,#0B1220 0%,#0E1530 100%)' },
+      light: { page: '#F1F5F9', card: '#FFFFFF', ink: '#1E293B', sub: '#64748B', line: '#E2E8F0', input: '#FFFFFF', bodyBg: '#F1F5F9' } },
+    teal:   { name: '松石专业', mode: 'dark',  acc: '#0F766E', side: '#0E3B34', page: '#0B1220', card: '#131F38', ink: '#E6EDF7', sub: '#8FA5C8', line: '#26365E', input: '#0B1220', bodyBg: 'linear-gradient(180deg,#0B1220 0%,#0E1530 100%)' },
+    blue:   { name: '雾蓝暗色', mode: 'dark',  acc: '#2563EB', side: '#1E3A5F', page: '#0F172A', card: '#1E293B', ink: '#E2E8F0', sub: '#94A3B8', line: '#334155', input: '#0F172A', bodyBg: 'linear-gradient(180deg,#0F172A 0%,#16213A 100%)' },
+    warm:   { name: '暖纸极简', mode: 'light', acc: '#B45309', side: '#EDE6D6', page: '#F5F1EA', card: '#FFFFFF', ink: '#292524', sub: '#78716C', line: '#E7E5E4', input: '#FFFFFF', bodyBg: '#F5F1EA' },
+    purple: { name: '紫夜暗色', mode: 'dark',  acc: '#7C3AED', side: '#2A1F4D', page: '#17112A', card: '#221A3D', ink: '#EDE9FE', sub: '#A78BFA', line: '#3B2F63', input: '#17112A', bodyBg: 'linear-gradient(180deg,#17112A 0%,#1D1538 100%)' }
+  };
+  var SCHEME_ORDER = ['green', 'teal', 'blue', 'warm', 'purple'];
+  var CUSTOM_SWATCHES = {
+    acc:  ['#16A34A', '#0F766E', '#2563EB', '#B45309', '#7C3AED', '#DC2626'],
+    side: ['#0E3B34', '#1E3A5F', '#EDE6D6', '#2A1F4D', '#1F2937', '#FFFFFF'],
+    page: ['#0B1220', '#0F172A', '#F5F1EA', '#17112A', '#F6F8F6', '#FFFFFF']
+  };
+  function hexToRgba(hex, a) {
+    var m = /^#?([0-9a-fA-F]{6})$/.exec(hex || '');
+    if (!m) return null;
+    var n = parseInt(m[1], 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function normHex(v) {
+    if (!v) return null;
+    v = v.trim();
+    if (v.charAt(0) !== '#') v = '#' + v;
+    if (!/^#[0-9a-fA-F]{6}$/.test(v)) return null;
+    return v.toUpperCase();
+  }
+  function loadTheme() {
+    try {
+      var t = JSON.parse(localStorage.getItem(THEME_KEY) || '');
+      if (t && SCHEMES[t.scheme]) { t.custom = t.custom || {}; return t; }
+    } catch (e) { /* fall through */ }
+    return { scheme: 'green', custom: {} };
+  }
+  function saveTheme() {
+    try { localStorage.setItem(THEME_KEY, JSON.stringify(themeState)); } catch (e) { /* ignore */ }
+  }
+  var themeState = loadTheme();
+  function schemeVals(s, light) {
+    if (s.dark) return light ? s.light : s.dark;
+    return s;
+  }
+  function applyTheme() {
+    var s = SCHEMES[themeState.scheme];
+    var c = themeState.custom || {};
+    var light;
+    if (themeState.scheme === 'green') {
+      light = document.body.classList.contains('light-mode');
+    } else {
+      light = (s.mode === 'light');
+      document.body.classList.toggle('light-mode', light);
+      document.body.classList.toggle('light', light);
+    }
+    var v = schemeVals(s, light);
+    var acc = c.acc || s.acc;
+    var side = c.side || s.side;
+    var page = c.page || v.page;
+    var b = document.body.style;
+    b.setProperty('--acc', acc);
+    b.setProperty('--acc-soft', hexToRgba(acc, light ? .12 : .15) || 'rgba(22,163,74,.14)');
+    b.setProperty('--ok', acc);
+    b.setProperty('--bg', page);
+    b.setProperty('--card', v.card);
+    b.setProperty('--ink', v.ink);
+    b.setProperty('--sub', v.sub);
+    b.setProperty('--line', v.line);
+    b.setProperty('--input-bg', v.input);
+    b.setProperty('--body-bg', c.page ? page : v.bodyBg);
+    b.setProperty('--side-bg', side);
+    var tb = $id('theme-btn');
+    if (tb) tb.textContent = light ? '🌙 深色' : '☀️ 浅色';
+    renderThemeUI();
+  }
+  function renderThemeUI() {
+    var s = SCHEMES[themeState.scheme];
+    var c = themeState.custom || {};
+    var light = (themeState.scheme === 'green')
+      ? document.body.classList.contains('light-mode')
+      : (s.mode === 'light');
+    var v = schemeVals(s, light);
+    var box = $id('v2-schemes');
+    if (box) {
+      var cards = box.querySelectorAll('.v2-scheme');
+      for (var i = 0; i < cards.length; i++) {
+        cards[i].classList.toggle('on', cards[i].getAttribute('data-scheme') === themeState.scheme);
+      }
+    }
+    [['acc', c.acc || s.acc], ['side', c.side || s.side], ['page', c.page || v.page]].forEach(function (pair) {
+      var key = pair[0], val = pair[1];
+      var row = document.querySelector('.v2-color-row[data-key="' + key + '"]');
+      if (!row) return;
+      var pick = row.querySelector('.v2-color-pick');
+      var hex = row.querySelector('.v2-hex');
+      var up = (val || '').toUpperCase();
+      if (pick && /^#[0-9A-F]{6}$/.test(up)) pick.value = up;
+      if (hex) hex.value = (/^#[0-9A-F]{6}$/.test(up)) ? up : '';
+      var sws = row.querySelectorAll('.v2-sw');
+      for (var j = 0; j < sws.length; j++) {
+        sws[j].classList.toggle('on', sws[j].getAttribute('data-c') === up);
+      }
+    });
+  }
+  function setCustom(key, val) {
+    themeState.custom = themeState.custom || {};
+    themeState.custom[key] = val;
+    saveTheme();
+    applyTheme();
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeThemeModal(); });
+  function buildThemeUI() {
+    wireModalOnce();
+    var box = $id('v2-schemes');
+    if (box && !box.hasChildNodes()) {
+      SCHEME_ORDER.forEach(function (key) {
+        var s = SCHEMES[key];
+        var sideDot = (s.side === 'transparent') ? s.page : s.side;
+        var pageDot = s.dark ? s.dark.page : s.page;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'v2-scheme';
+        btn.setAttribute('data-scheme', key);
+        btn.innerHTML = '<span class="dots"><span class="dot" style="background:' + s.acc + '"></span>' +
+          '<span class="dot" style="background:' + sideDot + '"></span>' +
+          '<span class="dot" style="background:' + pageDot + '"></span></span>' +
+          '<span>' + s.name + '</span><span class="mode">' + (s.mode === 'light' ? '浅色' : '暗色') + '</span>';
+        btn.addEventListener('click', function () {
+          themeState = { scheme: key, custom: {} };
+          saveTheme();
+          applyTheme();
+        });
+        box.appendChild(btn);
+      });
+    }
+    document.querySelectorAll('.v2-color-row').forEach(function (row) {
+      var key = row.getAttribute('data-key');
+      var swBox = row.querySelector('.v2-swatches');
+      if (swBox && !swBox.hasChildNodes()) {
+        (CUSTOM_SWATCHES[key] || []).forEach(function (col) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'v2-sw';
+          b.setAttribute('data-c', col);
+          b.style.background = col;
+          b.title = col;
+          b.addEventListener('click', function () { setCustom(key, col); });
+          swBox.appendChild(b);
+        });
+      }
+      var pick = row.querySelector('.v2-color-pick');
+      if (pick && !pick._wired) {
+        pick._wired = true;
+        pick.addEventListener('input', function () { setCustom(key, pick.value.toUpperCase()); });
+      }
+      var hex = row.querySelector('.v2-hex');
+      if (hex && !hex._wired) {
+        hex._wired = true;
+        hex.addEventListener('change', function () {
+          var nv = normHex(hex.value);
+          if (nv) setCustom(key, nv); else renderThemeUI();
+        });
+      }
+    });
+  }
+  function openThemeModal() {
+    var m = $id('v2-theme-modal');
+    if (m) { buildThemeUI(); renderThemeUI(); m.hidden = false; }
+  }
+  function closeThemeModal() {
+    var m = $id('v2-theme-modal');
+    if (m) m.hidden = true;
+  }
+  var themeSetBtn = $id('theme-set-btn');
+  if (themeSetBtn) themeSetBtn.addEventListener('click', openThemeModal);
+  /* 关闭/重置/点遮罩关闭：在 buildThemeUI 里接线——弹窗 HTML 在 v2 script 之后，
+     脚本初跑时这些元素还没解析出来，直接接会拿到 null */
+  function wireModalOnce() {
+    var closeBtn = $id('v2-theme-close');
+    if (closeBtn && !closeBtn._wired) { closeBtn._wired = true; closeBtn.addEventListener('click', closeThemeModal); }
+    var modal = $id('v2-theme-modal');
+    if (modal && !modal._wired) {
+      modal._wired = true;
+      modal.addEventListener('click', function (e) { if (e.target === modal) closeThemeModal(); });
+    }
+    var resetBtn = $id('v2-theme-reset');
+    if (resetBtn && !resetBtn._wired) {
+      resetBtn._wired = true;
+      resetBtn.addEventListener('click', function () {
+        themeState.custom = {};
+        saveTheme();
+        applyTheme();
+      });
+    }
+  }
+  /* 深浅切换按钮：回到默认绿（清掉自定义主题），再按新模式同步；原有 syncTheme 照常跑 */
+  if (themeBtn) themeBtn.addEventListener('click', function () {
+    setTimeout(function () {
+      themeState = { scheme: 'green', custom: {} };
+      saveTheme();
+      var b = document.body.style;
+      ['--acc', '--acc-soft', '--ok', '--bg', '--card', '--ink', '--sub', '--line', '--input-bg', '--body-bg', '--side-bg']
+        .forEach(function (k) { b.removeProperty(k); });
+      syncTheme();
+      renderThemeUI();
+    }, 0);
+  });
+  applyTheme();
+
   document.addEventListener('input', updateSummary);
   document.addEventListener('change', updateSummary);
   updateSummary();
 })();
 
   </script>
+  <div class="v2-theme-modal" id="v2-theme-modal" hidden>
+    <div class="v2-theme-box">
+      <div class="v2-theme-head"><h3>主题设置</h3><button type="button" class="v2-theme-close" id="v2-theme-close" title="关闭">×</button></div>
+      <p class="v2-theme-note">切换方案实时生效；自定义颜色只覆盖当前方案，切换方案时回到该方案默认。设置保存在本地浏览器。</p>
+      <div class="v2-theme-sec"><b>配色方案</b><div class="v2-schemes" id="v2-schemes"></div></div>
+      <div class="v2-theme-sec"><b>自定义主题色</b>
+        <div class="v2-color-row" data-key="acc"><span class="v2-color-label">主题色</span><span class="v2-swatches"></span><input type="color" class="v2-color-pick" value="#16A34A" title="自选颜色"><input type="text" class="v2-hex" value="#16A34A" maxlength="7" spellcheck="false" title="输入 #RRGGBB"></div>
+        <div class="v2-color-row" data-key="side"><span class="v2-color-label">左栏颜色</span><span class="v2-swatches"></span><input type="color" class="v2-color-pick" value="#0E3B34" title="自选颜色"><input type="text" class="v2-hex" value="" maxlength="7" spellcheck="false" placeholder="默认" title="输入 #RRGGBB"></div>
+        <div class="v2-color-row" data-key="page"><span class="v2-color-label">页面底色</span><span class="v2-swatches"></span><input type="color" class="v2-color-pick" value="#0B1220" title="自选颜色"><input type="text" class="v2-hex" value="#0B1220" maxlength="7" spellcheck="false" title="输入 #RRGGBB"></div>
+      </div>
+      <button type="button" class="v2-theme-reset" id="v2-theme-reset">恢复当前方案默认</button>
+    </div>
+  </div>
 </body>
 </html>
