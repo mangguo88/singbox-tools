@@ -1,10 +1,16 @@
 #  singbox一键安装脚本、socks5一键脚本、mtp一键脚本
 
-> 在线体验：https://singbox.lele88.pp.ua
->
-> 部署教程：[DEPLOY.md](DEPLOY.md)（Fork 后用 Cloudflare Pages 免费部署成自己的面板）
->
-> ![PixPin_2026-11-20_19-52-57.png](https://tuchuang-260328-cloudflare-imgbed.pages.dev/file/1795175703760_PixPin_2026-11-20_19-52-57.png)
+## 演示
+
+在线演示站（打开就能用，不用安装、不用部署）：
+
+**https://singbox.lele88.pp.ua**
+
+在演示站上可以：勾选协议、填端口，配 Argo 隧道 / WS-CDN 回源，生成一键安装命令；点右上角 🎨 主题换配色。演示站就是本仓库 `index.html` 的线上版，和仓库代码同步更新。
+
+想部署成自己的面板：[部署教程 DEPLOY.md](DEPLOY.md)（Fork 后用 Cloudflare Pages 免费部署）
+
+![PixPin_2026-11-20_19-52-57.png](https://tuchuang-260328-cloudflare-imgbed.pages.dev/file/1795175703760_PixPin_2026-11-20_19-52-57.png)
 
 ## 请点击跳转对应的readme
 
